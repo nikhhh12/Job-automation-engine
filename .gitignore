@@ -1,0 +1,15 @@
+# Node
+node_modules/
+
+# Python
+venv/
+ai-service/venv/
+
+# Env
+.env
+
+# DB
+dev.db
+
+# OS
+.DS_Store

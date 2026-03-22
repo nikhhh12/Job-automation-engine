@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  profile   Profile?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  applications Application[]
+}
+
+model Profile {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id])
+  skills         Json
+  experience     Json?
+  education      Json?
+  resumeText     String?
+  resumePdfUrl   String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Job {
+  id             String   @id @default(uuid())
+  title          String
+  company        String
+  description    String
+  location       String?
+  skills         Json
+  url            String   @unique
+  source         String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  matches        Match[]
+  applications   Application[]
+}
+
+model Match {
+  id             String   @id @default(uuid())
+  profileId      String
+  jobId          String
+  score          Float
+  job            Job      @relation(fields: [jobId], references: [id])
+  createdAt      DateTime @default(now())
+}
+
+model Application {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+  jobId          String
+  job            Job      @relation(fields: [jobId], references: [id])
+  status         String   @default("PENDING") // PENDING, GENERATING, READY, APPLIED, FAILED
+  coverLetter    String?
+  tailoredResume String?
+  appliedAt      DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
